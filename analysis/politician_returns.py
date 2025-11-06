@@ -492,7 +492,7 @@ def get_open_positions(db_path: str, politician_name: Optional[str] = None) -> L
 
 def calculate_open_position_returns(positions: List[Dict], db_path: str) -> List[Dict]:
     """
-    Calculate current unrealized returns for open positions with caching
+    Calculate current unrealized returns for open positions with caching (optimized with batching)
 
     Args:
         positions: List of open position dicts
@@ -507,17 +507,19 @@ def calculate_open_position_returns(positions: List[Dict], db_path: str) -> List
     results = []
     new_calculations = []
 
-    print(f"\n📊 Processing {len(positions)} open positions...")
+    print(f"\n📊 Processing {len(positions)} open positions...", flush=True)
     cached_count = 0
     new_count = 0
 
     today = datetime.now().strftime('%Y-%m-%d')
 
+    # First pass - check cache and separate cached vs uncached
+    uncached_positions = []
     for i, position in enumerate(positions, 1):
         # Check cache first (updated today)
         cursor.execute('''
             SELECT buy_price, current_price, unrealized_return_pct, unrealized_profit,
-                   buy_filing_delay, days_held, last_updated
+                   buy_filing_delay, days_held, last_updated, sector
             FROM open_positions_cache
             WHERE politician_name = ? AND ticker = ? AND buy_date = ?
             AND DATE(last_updated) = DATE('now')
@@ -536,69 +538,115 @@ def calculate_open_position_returns(positions: List[Dict], db_path: str) -> List
                 'unrealized_profit': cached[3],
                 'buy_filing_delay': cached[4],
                 'days_held': cached[5],
-                'last_updated': cached[6]
+                'last_updated': cached[6],
+                'sector': cached[7]
             })
         else:
-            # Calculate new
-            new_count += 1
-            if new_count % 10 == 1:
-                print(f"  📈 Fetching current prices... {i}/{len(positions)} positions processed ({cached_count} cached, {new_count} new)")
+            uncached_positions.append(position)
 
-            buy_price = fetch_historical_price(position['ticker'], position['transaction_date'])
-            current_price = fetch_historical_price(position['ticker'], today)
+    print(f"  ✓ Found {cached_count} positions in cache (updated today)", flush=True)
+    print(f"  📈 Need to calculate {len(uncached_positions)} positions", flush=True)
 
-            if buy_price and current_price:
-                unrealized_return = calculate_return(buy_price, current_price)
+    if not uncached_positions:
+        conn.close()
+        return results
 
-                # Estimate unrealized profit using amount midpoints
-                buy_mid = (position['amount_min'] + position['amount_max']) / 2 if position['amount_min'] and position['amount_max'] else None
-                unrealized_profit = None
-                if buy_mid:
-                    unrealized_profit = buy_mid * (unrealized_return / 100)
+    # Group uncached positions by ticker for batch processing
+    by_ticker = defaultdict(list)
+    for pos in uncached_positions:
+        by_ticker[pos['ticker']].append(pos)
 
-                # Calculate filing delay
-                buy_delay = None
-                if position['filed_date']:
-                    buy_delay = (datetime.fromisoformat(position['filed_date']) -
-                               datetime.fromisoformat(position['transaction_date'])).days
+    unique_tickers = list(by_ticker.keys())
+    print(f"  🔍 Fetching data for {len(unique_tickers)} unique tickers...\n", flush=True)
 
-                # Days held
-                days_held = (datetime.now() - datetime.fromisoformat(position['transaction_date'])).days
+    # Fetch current price and sector once per ticker
+    ticker_data = {}
+    for idx, ticker in enumerate(unique_tickers, 1):
+        if idx % 25 == 1 or idx == len(unique_tickers):
+            print(f"  Progress: {idx}/{len(unique_tickers)} tickers processed...", flush=True)
 
-                result = {
-                    **position,
-                    'buy_price': buy_price,
-                    'current_price': current_price,
-                    'unrealized_return_pct': unrealized_return,
-                    'unrealized_profit': unrealized_profit,
-                    'buy_filing_delay': buy_delay,
-                    'days_held': days_held,
-                    'last_updated': datetime.now()
-                }
+        current_price = fetch_historical_price(ticker, today)
 
-                results.append(result)
-                new_calculations.append(result)
+        # Fetch sector information
+        sector = 'Unknown'
+        try:
+            stock = yf.Ticker(ticker)
+            info = stock.info
+            if info and 'sector' in info:
+                sector = info.get('sector', 'Unknown')
+        except:
+            pass
+
+        ticker_data[ticker] = {
+            'current_price': current_price,
+            'sector': sector
+        }
+
+    print(f"\n  💰 Calculating returns for all positions...", flush=True)
+
+    # Now process each uncached position using the batched ticker data
+    for position in uncached_positions:
+        new_count += 1
+
+        ticker = position['ticker']
+        buy_price = fetch_historical_price(ticker, position['transaction_date'])
+        current_price = ticker_data[ticker]['current_price']
+        sector = ticker_data[ticker]['sector']
+
+        if buy_price and current_price:
+            unrealized_return = calculate_return(buy_price, current_price)
+
+            # Estimate unrealized profit using amount midpoints
+            buy_mid = (position['amount_min'] + position['amount_max']) / 2 if position['amount_min'] and position['amount_max'] else None
+            unrealized_profit = None
+            if buy_mid:
+                unrealized_profit = buy_mid * (unrealized_return / 100)
+
+            # Calculate filing delay
+            buy_delay = None
+            if position['filed_date']:
+                buy_delay = (datetime.fromisoformat(position['filed_date']) -
+                           datetime.fromisoformat(position['transaction_date'])).days
+
+            # Days held
+            days_held = (datetime.now() - datetime.fromisoformat(position['transaction_date'])).days
+
+            result = {
+                **position,
+                'buy_price': buy_price,
+                'current_price': current_price,
+                'unrealized_return_pct': unrealized_return,
+                'unrealized_profit': unrealized_profit,
+                'buy_filing_delay': buy_delay,
+                'days_held': days_held,
+                'sector': sector,
+                'last_updated': datetime.now()
+            }
+
+            results.append(result)
+            new_calculations.append(result)
 
     # Cache new calculations
     if new_calculations:
-        print(f"\n💾 Caching {len(new_calculations)} open position calculations to database...")
+        print(f"\n💾 Caching {len(new_calculations)} open position calculations to database...", flush=True)
         for calc in new_calculations:
             cursor.execute('''
                 INSERT OR REPLACE INTO open_positions_cache
                 (politician_name, ticker, party, office, buy_date, buy_price, current_price,
                  unrealized_return_pct, amount_min, amount_max, unrealized_profit,
-                 buy_filing_delay, days_held, last_updated)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 buy_filing_delay, days_held, sector, last_updated)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ''', (
                 calc['politician_name'], calc['ticker'], calc.get('party'), calc.get('office'),
                 calc['transaction_date'], calc['buy_price'], calc['current_price'],
                 calc['unrealized_return_pct'], calc.get('amount_min'), calc.get('amount_max'),
                 calc.get('unrealized_profit'), calc.get('buy_filing_delay'),
-                calc.get('days_held'), datetime.now()
+                calc.get('days_held'), calc.get('sector'), datetime.now()
             ))
         conn.commit()
+        print(f"  ✓ Cache updated!", flush=True)
 
-    print(f"✅ Finished! {len(results)} total open positions ({cached_count} from cache, {new_count} newly calculated)\n")
+    print(f"\n✅ Finished! {len(results)} total open positions ({cached_count} from cache, {new_count} newly calculated)\n", flush=True)
 
     conn.close()
     return results

@@ -33,28 +33,199 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom CSS
+# Custom CSS - Clean Terminal Theme
 st.markdown("""
 <style>
+    /* Import retro terminal font */
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+    /* Main background - pure black */
+    .stApp {
+        background-color: #000000;
+        color: #00ff00;
+        font-family: 'Share Tech Mono', 'Courier New', monospace !important;
+    }
+
+    /* Terminal text - crisp green */
+    h1, h2, h3, h4, h5, h6, p, span, div, label {
+        color: #00ff00 !important;
+        text-shadow: 0 0 1px #00ff00;
+        font-family: 'Share Tech Mono', 'Courier New', monospace !important;
+    }
+
+    /* Metric cards - terminal style */
     .metric-card {
-        background-color: #f0f2f6;
-        padding: 20px;
-        border-radius: 10px;
+        background-color: #0a0a0a;
+        border: 1px solid #00ff00;
+        padding: 15px;
+        border-radius: 0px;
         margin: 10px 0;
     }
+
+    /* Alert high - red */
     .alert-high {
-        background-color: #ff4b4b;
-        color: white;
+        background-color: #1a0000;
+        color: #ff4444;
+        border: 1px solid #ff4444;
         padding: 10px;
-        border-radius: 5px;
+        border-radius: 0px;
         margin: 5px 0;
     }
+
+    /* Alert medium - amber */
     .alert-medium {
-        background-color: #ffa500;
-        color: white;
+        background-color: #1a1000;
+        color: #ffaa00;
+        border: 1px solid #ffaa00;
         padding: 10px;
-        border-radius: 5px;
+        border-radius: 0px;
         margin: 5px 0;
+    }
+
+    /* Sidebar styling */
+    section[data-testid="stSidebar"] {
+        background-color: #000000;
+        border-right: 1px solid #00ff00;
+    }
+
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3 {
+        color: #00ff00 !important;
+        text-shadow: 0 0 1px #00ff00;
+    }
+
+    /* Dataframes - terminal green */
+    .dataframe {
+        background-color: #000000 !important;
+        color: #00ff00 !important;
+        border: 1px solid #00ff00 !important;
+    }
+
+    .dataframe th {
+        background-color: #0a0a0a !important;
+        color: #00ff00 !important;
+        border: 1px solid #00ff00 !important;
+        text-shadow: none;
+    }
+
+    .dataframe td {
+        background-color: #000000 !important;
+        color: #00ff00 !important;
+        border: 1px solid #00ff00 !important;
+    }
+
+    /* Buttons - terminal style */
+    .stButton button {
+        background-color: #0a0a0a;
+        color: #00ff00;
+        border: 1px solid #00ff00;
+        border-radius: 0px;
+        font-family: 'Share Tech Mono', 'Courier New', monospace !important;
+        transition: all 0.2s;
+    }
+
+    .stButton button:hover {
+        background-color: #1a1a1a;
+        border: 1px solid #33ff33;
+    }
+
+    /* Tabs - terminal style */
+    .stTabs [data-baseweb="tab-list"] {
+        background-color: #000000;
+        border-bottom: 1px solid #00ff00;
+    }
+
+    .stTabs [data-baseweb="tab"] {
+        color: #00ff00 !important;
+        background-color: #000000;
+        border: 1px solid #00ff00;
+        border-radius: 0px;
+        font-family: 'Share Tech Mono', 'Courier New', monospace !important;
+    }
+
+    .stTabs [aria-selected="true"] {
+        background-color: #0a0a0a !important;
+        border-bottom: 2px solid #00ff00 !important;
+    }
+
+    /* Metrics - clean terminal */
+    [data-testid="stMetricValue"] {
+        color: #00ff00 !important;
+        font-size: 2rem !important;
+        text-shadow: 0 0 1px #00ff00;
+        font-family: 'Share Tech Mono', 'Courier New', monospace !important;
+    }
+
+    [data-testid="stMetricLabel"] {
+        color: #00ff00 !important;
+        text-shadow: none;
+        font-family: 'Share Tech Mono', 'Courier New', monospace !important;
+    }
+
+    /* Input fields */
+    .stTextInput input, .stSelectbox select {
+        background-color: #0a0a0a !important;
+        color: #00ff00 !important;
+        border: 1px solid #00ff00 !important;
+        border-radius: 0px !important;
+        font-family: 'Share Tech Mono', 'Courier New', monospace !important;
+    }
+
+    /* Expander - terminal accordion */
+    .streamlit-expanderHeader {
+        background-color: #0a0a0a !important;
+        color: #00ff00 !important;
+        border: 1px solid #00ff00 !important;
+        border-radius: 0px !important;
+        font-family: 'Share Tech Mono', 'Courier New', monospace !important;
+    }
+
+    /* Subtle scanline effect */
+    .stApp::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: repeating-linear-gradient(
+            0deg,
+            rgba(0, 0, 0, 0.05),
+            rgba(0, 0, 0, 0.05) 1px,
+            transparent 1px,
+            transparent 2px
+        );
+        pointer-events: none;
+        z-index: 1000;
+    }
+
+    /* Markdown and text - terminal green */
+    .stMarkdown {
+        color: #00ff00 !important;
+    }
+
+    /* Links - brighter green */
+    a {
+        color: #33ff33 !important;
+        text-shadow: none;
+    }
+
+    a:hover {
+        color: #66ff66 !important;
+    }
+
+    /* Warning/Info boxes - terminal style */
+    .stAlert {
+        background-color: #0a0a0a !important;
+        border: 1px solid #00ff00 !important;
+        border-radius: 0px !important;
+        color: #00ff00 !important;
+    }
+
+    /* Spinner - terminal loading */
+    .stSpinner > div {
+        border-color: #00ff00 !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -1503,67 +1674,8 @@ def display_open_positions(political_db):
                 if pd.notna(total_unrealized):
                     st.metric("Total Unrealized P/L", f"${total_unrealized/1e6:.1f}M")
 
-            # Fetch industry data for all tickers
-            st.markdown("---")
-            st.subheader("🏭 Holdings by Industry/Sector")
-
-            with st.spinner("Fetching industry data..."):
-                unique_tickers = open_pos['ticker'].unique()
-                ticker_industries = {}
-
-                for ticker in unique_tickers:
-                    info = fetch_ticker_info(ticker)
-                    if info:
-                        ticker_industries[ticker] = {
-                            'sector': info.get('sector', 'Unknown'),
-                            'industry': info.get('industry', 'Unknown')
-                        }
-                    else:
-                        ticker_industries[ticker] = {
-                            'sector': 'Unknown',
-                            'industry': 'Unknown'
-                        }
-
-                # Add industry/sector to open positions
-                open_pos['sector'] = open_pos['ticker'].map(lambda x: ticker_industries.get(x, {}).get('sector', 'Unknown'))
-                open_pos['industry'] = open_pos['ticker'].map(lambda x: ticker_industries.get(x, {}).get('industry', 'Unknown'))
-
-            # Group by sector
-            sector_summary = open_pos.groupby('sector').agg({
-                'ticker': 'count',
-                'politician_name': 'nunique',
-                'unrealized_return_pct': 'mean',
-                'unrealized_profit': 'sum'
-            }).reset_index()
-
-            sector_summary.columns = ['Sector', 'Positions', 'Politicians', 'Avg Return %', 'Total Unrealized P/L']
-            sector_summary = sector_summary.sort_values('Positions', ascending=False)
-
-            # Display sector chart
-            col1, col2 = st.columns([2, 1])
-
-            with col1:
-                fig = px.bar(
-                    sector_summary,
-                    x='Sector',
-                    y='Positions',
-                    title="Open Positions by Sector - Where Politicians Are Betting",
-                    labels={'Positions': 'Number of Open Positions'},
-                    color='Avg Return %',
-                    color_continuous_scale='RdYlGn',
-                    hover_data=['Politicians', 'Avg Return %']
-                )
-                fig.update_layout(height=400)
-                st.plotly_chart(fig, use_container_width=True)
-
-            with col2:
-                st.markdown("**📈 Top Sectors:**")
-                for idx, row in sector_summary.head(5).iterrows():
-                    st.write(f"**{row['Sector']}**")
-                    st.write(f"  • {row['Positions']} positions")
-                    st.write(f"  • {row['Politicians']} politicians")
-                    st.write(f"  • {row['Avg Return %']:.1f}% avg return")
-                    st.write("")
+            # Skip industry data fetching for now (too slow - 1000+ API calls)
+            # TODO: Add sector/industry to cache when calculating positions
 
             # Top unrealized gains
             st.markdown("---")
@@ -1571,9 +1683,15 @@ def display_open_positions(political_db):
             st.markdown("*Stocks politicians are currently winning on*")
 
             top_gains = open_pos.nlargest(20, 'unrealized_return_pct')
-            display_gains = top_gains[['politician_name', 'party', 'ticker', 'sector', 'buy_date',
-                                       'buy_price', 'current_price', 'unrealized_return_pct',
-                                       'days_held', 'unrealized_profit']].copy()
+
+            # Select columns based on what's available (sector may not be in cache yet)
+            base_cols = ['politician_name', 'party', 'ticker']
+            if 'sector' in open_pos.columns:
+                base_cols.append('sector')
+            base_cols.extend(['buy_date', 'buy_price', 'current_price', 'unrealized_return_pct',
+                             'days_held', 'unrealized_profit'])
+
+            display_gains = top_gains[base_cols].copy()
 
             display_gains['buy_price'] = display_gains['buy_price'].apply(lambda x: f"${x:.2f}" if pd.notna(x) else "")
             display_gains['current_price'] = display_gains['current_price'].apply(lambda x: f"${x:.2f}" if pd.notna(x) else "")
@@ -1582,8 +1700,12 @@ def display_open_positions(political_db):
                 lambda x: f"${x/1e3:.1f}K" if pd.notna(x) else ""
             )
 
-            display_gains.columns = ['Politician', 'Party', 'Ticker', 'Sector', 'Buy Date',
-                                    'Buy Price', 'Current', 'Return %', 'Days Held', 'Est. Profit']
+            # Set column names based on what we have
+            col_names = ['Politician', 'Party', 'Ticker']
+            if 'sector' in open_pos.columns:
+                col_names.append('Sector')
+            col_names.extend(['Buy Date', 'Buy Price', 'Current', 'Return %', 'Days Held', 'Est. Profit'])
+            display_gains.columns = col_names
             st.dataframe(display_gains, use_container_width=True)
 
             # Top unrealized losses
@@ -1592,9 +1714,15 @@ def display_open_positions(political_db):
             st.markdown("*Stocks politicians are currently losing on (bag-holding)*")
 
             top_losses = open_pos.nsmallest(20, 'unrealized_return_pct')
-            display_losses = top_losses[['politician_name', 'party', 'ticker', 'sector', 'buy_date',
-                                        'buy_price', 'current_price', 'unrealized_return_pct',
-                                        'days_held', 'unrealized_profit']].copy()
+
+            # Select columns based on what's available (sector may not be in cache yet)
+            base_cols_loss = ['politician_name', 'party', 'ticker']
+            if 'sector' in open_pos.columns:
+                base_cols_loss.append('sector')
+            base_cols_loss.extend(['buy_date', 'buy_price', 'current_price', 'unrealized_return_pct',
+                                  'days_held', 'unrealized_profit'])
+
+            display_losses = top_losses[base_cols_loss].copy()
 
             display_losses['buy_price'] = display_losses['buy_price'].apply(lambda x: f"${x:.2f}" if pd.notna(x) else "")
             display_losses['current_price'] = display_losses['current_price'].apply(lambda x: f"${x:.2f}" if pd.notna(x) else "")
@@ -1603,46 +1731,80 @@ def display_open_positions(political_db):
                 lambda x: f"${x/1e3:.1f}K" if pd.notna(x) else ""
             )
 
-            display_losses.columns = ['Politician', 'Party', 'Ticker', 'Sector', 'Buy Date',
-                                     'Buy Price', 'Current', 'Return %', 'Days Held', 'Est. Loss']
+            # Set column names based on what we have
+            col_names_loss = ['Politician', 'Party', 'Ticker']
+            if 'sector' in open_pos.columns:
+                col_names_loss.append('Sector')
+            col_names_loss.extend(['Buy Date', 'Buy Price', 'Current', 'Return %', 'Days Held', 'Est. Loss'])
+            display_losses.columns = col_names_loss
             st.dataframe(display_losses, use_container_width=True)
 
-            # Market outlook based on holdings
-            st.markdown("---")
-            st.subheader("🔮 Market Outlook Based on Political Holdings")
-            st.markdown("*Where the 'smart money' (politicians with CEO access) is positioned*")
+            # Market outlook based on holdings (only if sector data is available)
+            if 'sector' in open_pos.columns:
+                st.markdown("---")
+                st.subheader("🔮 Market Outlook Based on Political Holdings")
+                st.markdown("*Where the 'smart money' (politicians with CEO access) is positioned*")
 
-            # Calculate bullish/bearish sentiment by sector
-            sector_sentiment = open_pos.groupby('sector').agg({
-                'unrealized_return_pct': ['mean', 'count'],
-                'politician_name': 'nunique'
-            }).reset_index()
+                # Calculate bullish/bearish sentiment by sector
+                sector_sentiment = open_pos.groupby('sector').agg({
+                    'unrealized_return_pct': ['mean', 'count'],
+                    'politician_name': 'nunique'
+                }).reset_index()
 
-            sector_sentiment.columns = ['Sector', 'Avg Return', 'Position Count', 'Politician Count']
-            sector_sentiment = sector_sentiment[sector_sentiment['Position Count'] >= 3]  # At least 3 positions
-            sector_sentiment = sector_sentiment.sort_values('Avg Return', ascending=False)
+                sector_sentiment.columns = ['Sector', 'Avg Return', 'Position Count', 'Politician Count']
+                sector_sentiment = sector_sentiment[sector_sentiment['Position Count'] >= 3]  # At least 3 positions
+                sector_sentiment = sector_sentiment.sort_values('Avg Return', ascending=False)
 
-            col1, col2 = st.columns(2)
+                col1, col2 = st.columns(2)
 
-            with col1:
-                st.markdown("**🟢 Most Bullish Sectors** (High conviction, positive returns)")
-                bullish = sector_sentiment[sector_sentiment['Avg Return'] > 0].head(5)
-                for idx, row in bullish.iterrows():
-                    st.write(f"**{row['Sector']}**")
-                    st.write(f"  • {row['Avg Return']:.1f}% avg unrealized return")
-                    st.write(f"  • {int(row['Position Count'])} open positions")
-                    st.write(f"  • {int(row['Politician Count'])} politicians holding")
-                    st.write("")
+                with col1:
+                    st.markdown("**🟢 Most Bullish Sectors** (High conviction, positive returns)")
+                    bullish = sector_sentiment[sector_sentiment['Avg Return'] > 0].head(5)
 
-            with col2:
-                st.markdown("**🔴 Most Bearish Sectors** (Underwater positions)")
-                bearish = sector_sentiment[sector_sentiment['Avg Return'] <= 0].tail(5)
-                for idx, row in bearish.iterrows():
-                    st.write(f"**{row['Sector']}**")
-                    st.write(f"  • {row['Avg Return']:.1f}% avg unrealized return")
-                    st.write(f"  • {int(row['Position Count'])} open positions")
-                    st.write(f"  • {int(row['Politician Count'])} politicians stuck in trades")
-                    st.write("")
+                    for idx, row in bullish.iterrows():
+                        # Terminal-style sector box
+                        st.markdown(f"""
+                        <div style='border: 1px solid #00ff00; padding: 10px; margin: 8px 0; background-color: #0a0a0a;'>
+                            <div style='color: #00ff00; font-weight: bold; margin-bottom: 8px; font-size: 14px;'>{row['Sector']}</div>
+                            <div style='display: flex; gap: 8px; flex-wrap: wrap;'>
+                                <div style='border: 1px solid #00ff00; padding: 4px 8px; background-color: #000000; font-size: 11px;'>
+                                    Return: {row['Avg Return']:.1f}%
+                                </div>
+                                <div style='border: 1px solid #00ff00; padding: 4px 8px; background-color: #000000; font-size: 11px;'>
+                                    Positions: {int(row['Position Count'])}
+                                </div>
+                                <div style='border: 1px solid #00ff00; padding: 4px 8px; background-color: #000000; font-size: 11px;'>
+                                    Politicians: {int(row['Politician Count'])}
+                                </div>
+                            </div>
+                        </div>
+                        """, unsafe_allow_html=True)
+
+                with col2:
+                    st.markdown("**🔴 Most Bearish Sectors** (Underwater positions)")
+                    bearish = sector_sentiment[sector_sentiment['Avg Return'] <= 0].tail(5)
+
+                    for idx, row in bearish.iterrows():
+                        # Terminal-style sector box with red accent for bearish
+                        st.markdown(f"""
+                        <div style='border: 1px solid #ff4444; padding: 10px; margin: 8px 0; background-color: #0a0a0a;'>
+                            <div style='color: #ff4444; font-weight: bold; margin-bottom: 8px; font-size: 14px;'>{row['Sector']}</div>
+                            <div style='display: flex; gap: 8px; flex-wrap: wrap;'>
+                                <div style='border: 1px solid #ff4444; padding: 4px 8px; background-color: #000000; font-size: 11px; color: #ff4444;'>
+                                    Return: {row['Avg Return']:.1f}%
+                                </div>
+                                <div style='border: 1px solid #ff4444; padding: 4px 8px; background-color: #000000; font-size: 11px; color: #00ff00;'>
+                                    Positions: {int(row['Position Count'])}
+                                </div>
+                                <div style='border: 1px solid #ff4444; padding: 4px 8px; background-color: #000000; font-size: 11px; color: #00ff00;'>
+                                    Politicians: {int(row['Politician Count'])}
+                                </div>
+                            </div>
+                        </div>
+                        """, unsafe_allow_html=True)
+            else:
+                st.markdown("---")
+                st.info("💡 **Sector analysis will be available after recalculating open positions**\n\nRun `python precalculate_open_positions.py` to add sector data to the cache.")
 
         except Exception as e:
             st.error(f"Error loading open positions: {str(e)}")
@@ -1658,9 +1820,10 @@ def display_political_trades_page():
     political_db = get_political_db()
 
     # Tab navigation for all money flow data
-    tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
+    tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
         "Congressional Trades",
         "📈 Performance Tracker",
+        "📊 Open Positions",
         "Lobbying",
         "Gov Contracts",
         "💰 Correlations",
@@ -1675,18 +1838,21 @@ def display_political_trades_page():
         display_performance_tracker(political_db)
 
     with tab3:
-        display_lobbying_data(political_db)
+        display_open_positions(political_db)
 
     with tab4:
-        display_gov_contracts_data(political_db)
+        display_lobbying_data(political_db)
 
     with tab5:
-        display_money_flow_correlations(political_db)
+        display_gov_contracts_data(political_db)
 
     with tab6:
-        display_ticker_deep_dive(political_db)
+        display_money_flow_correlations(political_db)
 
     with tab7:
+        display_ticker_deep_dive(political_db)
+
+    with tab8:
         display_institutional_holdings(political_db)
 
     # Footer

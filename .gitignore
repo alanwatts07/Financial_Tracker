@@ -29,5 +29,10 @@ data/*.csv
 data/*.json
 *.log
 
+# Images
+*.png
+*.jpg
+*.jpeg
+
 # Streamlit
 .streamlit/secrets.toml
