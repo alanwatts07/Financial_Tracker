@@ -2,6 +2,9 @@
 
 A comprehensive Python-based financial data scraper and analyzer that tracks market movements, sector rotations, and money flows using free data from Finviz.
 
+![Money Flow Intelligence Dashboard](assets/screenshot_fin.png)
+*Real-time political trading tracker showing congressional positions, unrealized gains, and money flow intelligence*
+
 ## Features
 
 - **Automated Data Collection**: Scrapes sector performance, top gainers/losers, most active stocks, and unusual volume from Finviz

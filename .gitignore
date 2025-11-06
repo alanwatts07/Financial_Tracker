@@ -29,10 +29,12 @@ data/*.csv
 data/*.json
 *.log
 
-# Images
+# Images (except assets for README)
 *.png
 *.jpg
 *.jpeg
+!assets/*.png
+!assets/*.jpg
 
 # Streamlit
 .streamlit/secrets.toml
